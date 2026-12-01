@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>피앗 수호천사 | 성가대 마니또</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #F7F3E8;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-serif-kr {
+      font-family: 'Noto Serif KR', serif;
+    }
+    .navy-bg { background-color: #1B2A4A; }
+    .navy-text { color: #1B2A4A; }
+    .gold-bg { background-color: #D4A359; }
+    .gold-text { color: #B8862D; }
+    .ivory-bg { background-color: #FFFEFA; }
+    .catholic-login-bg {
+      background: radial-gradient(circle at 50% 18%, #FFF8D6 0%, #FFFDF5 45%, #FFFFFF 100%);
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #E2B34B 0%, #C9942A 100%);
+    }
+    .eden-bg {
+      background-color: #DCEBD5;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(254, 243, 199, 0.45) 0%, transparent 50%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%235B8C5A' fill-opacity='0.07'%3E%3Cpath d='M30 14c-3 4-4 8 0 12 4-4 3-8 0-12zm0 20c-3 4-4 8 0 12 4-4 3-8 0-12zM14 30c4-3 8-4 12 0-4 4-8 3-12 0zm20 0c4-3 8-4 12 0-4 4-8 3-12 0z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .eden-me {
+      background-color: #FFF0A6;
+      color: #243822;
+      border: 1px solid rgba(217, 179, 75, 0.35);
+    }
+    @keyframes drumShake {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      20% { transform: scale(1.06) rotate(-4deg); }
+      40% { transform: scale(1.06) rotate(4deg); }
+      60% { transform: scale(1.08) rotate(-3deg); }
+      80% { transform: scale(1.08) rotate(3deg); }
+    }
+    .animate-drum { animation: drumShake 0.35s ease-in-out infinite; }
+    @keyframes popReveal {
+      0% { opacity: 0; transform: scale(0.75); }
+      70% { opacity: 1; transform: scale(1.05); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .animate-pop { animation: popReveal 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
+    .animate-float { animation: floatSlow 3.4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+
+  <!-- 모바일 앱 컨테이너 -->
+  <div id="app" class="w-full max-w-[480px] min-h-screen ivory-bg shadow-xl flex flex-col relative overflow-x-hidden">
+
+    <!-- 키 미설정 경고 배너 -->
+    <div id="key-warning" class="hidden bg-red-600 text-white text-xs px-4 py-3 leading-relaxed">
+      <strong>⚠️ Supabase 연결 키 설정 필요:</strong><br/>
+      <code>index.html</code> 파일을 메모장으로 열어 하단 <code>&lt;script&gt;</code> 안의 <code>SUPABASE_KEY</code> 부분에 본인의 <b>Publishable key</b>를 붙여넣어 주세요!
+    </div>
+
+    <!-- 로딩 오버레이 -->
+    <div id="loading-overlay" class="fixed inset-0 bg-black/30 backdrop-blur-[1px] z-50 hidden items-center justify-center">
+      <div class="bg-white px-5 py-3.5 rounded-2xl shadow-lg flex items-center gap-3">
+        <div class="w-5 h-5 border-2 border-[#C9942A] border-t-transparent rounded-full animate-spin"></div>
+        <span class="text-sm font-medium text-slate-700">불러오는 중...</span>
+      </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#1B2A4A] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+
+    <!-- ==================== 1. 로그인 / 초기 설정 화면 (가톨릭 노란색-하얀색 계열) ==================== -->
+    <div id="login-view" class="flex-1 flex flex-col justify-center px-6 py-10 catholic-login-bg relative overflow-hidden animate-fade-in">
+      <!-- 은은한 가톨릭 아치 장식 테두리 -->
+      <div class="pointer-events-none absolute inset-4 rounded-t-[180px] rounded-b-3xl border border-amber-200/70"></div>
+      <div class="pointer-events-none absolute inset-6 rounded-t-[170px] rounded-b-2xl border border-amber-100/80"></div>
+
+      <div class="relative z-10 text-center mb-7">
+        <!-- 상단 작은 십자가 장식 -->
+        <div class="flex items-center justify-center gap-2 text-amber-400 text-xs mb-3 select-none">
+          <span>✦</span>
+          <span class="text-amber-500 text-sm">✝</span>
+          <span>✦</span>
+        </div>
+
+        <!-- 아기천사 일러스트 로고 -->
+        <div class="flex justify-center mb-3 animate-float">
+          <svg viewBox="0 0 180 165" class="w-36 h-32 drop-shadow-sm" xmlns="http://www.w3.org/2000/svg" aria-label="피앗 아기천사 로고">
+            <defs>
+              <radialGradient id="holyGlow" cx="50%" cy="48%" r="50%">
+                <stop offset="0%" stop-color="#FFF5C0" stop-opacity="0.95"/>
+                <stop offset="65%" stop-color="#FEF3C7" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="haloGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#F7D560"/>
+                <stop offset="50%" stop-color="#FFF2A8"/>
+                <stop offset="100%" stop-color="#D9A026"/>
+              </linearGradient>
+              <linearGradient id="robeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#FFF6D6"/>
+              </linearGradient>
+              <linearGradient id="wingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#FDF3D0"/>
+              </linearGradient>
+            </defs>
+
+            <!-- 은은한 후광 -->
+            <circle cx="90" cy="84" r="74" fill="url(#holyGlow)" />
+
+            <!-- 작은 반짝이 별 -->
+            <path d="M26 42 L28 47 L33 49 L28 51 L26 56 L24 51 L19 49 L24 47 Z" fill="#EAB308" opacity="0.65"/>
+            <path d="M154 38 L155.5 42 L159.5 43.5 L155.5 45 L154 49 L152.5 45 L148.5 43.5 L152.5 42 Z" fill="#EAB308" opacity="0.65"/>
+            <circle cx="148" cy="116" r="2.2" fill="#EAB308" opacity="0.45"/>
+            <circle cx="32" cy="114" r="2.2" fill="#EAB308" opacity="0.45"/>
+
+            <!-- 왼쪽 날개 -->
+            <path d="M68 92 C44 74, 20 82, 24 102 C26 112, 37 115, 45 112 C34 120, 38 131, 52 128 C48 135, 58 140, 70 128 Z"
+                  fill="url(#wingGrad)" stroke="#E4BD62" stroke-width="2" stroke-linejoin="round"/>
+            <!-- 오른쪽 날개 -->
+            <path d="M112 92 C136 74, 160 82, 156 102 C154 112, 143 115, 135 112 C146 120, 142 131, 128 128 C132 135, 122 140, 110 128 Z"
+                  fill="url(#wingGrad)" stroke="#E4BD62" stroke-width="2" stroke-linejoin="round"/>
+
+            <!-- 하얀 천사 옷 (튜닉) -->
+            <path d="M64 108 C64 98, 116 98, 116 108 L124 146 C110 153, 70 153, 56 146 Z"
+                  fill="url(#robeGrad)" stroke="#E4BD62" stroke-width="2" stroke-linejoin="round"/>
+            <!-- 금빛 옷깃 리본/장식 -->
+            <path d="M76 103 Q90 112 104 103" fill="none" stroke="#D9A026" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- 가슴의 작은 금빛 하트 -->
+            <path d="M90 128 C90 128, 82 123, 82 118.5 C82 116, 84 114.5, 86.2 114.5 C87.8 114.5, 89.2 115.4, 90 116.8 C90.8 115.4, 92.2 114.5, 93.8 114.5 C96 114.5, 98 116, 98 118.5 C98 123, 90 128, 90 128 Z"
+                  fill="#F4C14F" stroke="#D19724" stroke-width="1"/>
+
+            <!-- 작은 양손 모으기 -->
+            <ellipse cx="83" cy="123" rx="6" ry="5" fill="#FFE5CE" stroke="#E4B596" stroke-width="1.3"/>
+            <ellipse cx="97" cy="123" rx="6" ry="5" fill="#FFE5CE" stroke="#E4B596" stroke-width="1.3"/>
+
+            <!-- 황금 천사 링 (헤일로) -->
+            <ellipse cx="90" cy="24" rx="26" ry="7.5" fill="none" stroke="url(#haloGold)" stroke-width="5.5"/>
+            <ellipse cx="90" cy="24" rx="26" ry="7.5" fill="none" stroke="#C58B19" stroke-width="1" opacity="0.6"/>
+
+            <!-- 아기천사 머리카락 뒤쪽 -->
+            <circle cx="62" cy="64" r="14" fill="#E8B95B"/>
+            <circle cx="118" cy="64" r="14" fill="#E8B95B"/>
+            <circle cx="68" cy="50" r="15" fill="#E8B95B"/>
+            <circle cx="112" cy="50" r="15" fill="#E8B95B"/>
+            <circle cx="90" cy="46" r="18" fill="#E8B95B"/>
+
+            <!-- 얼굴 -->
+            <circle cx="90" cy="73" r="29" fill="#FFE8D6" stroke="#E5B99B" stroke-width="1.6"/>
+
+            <!-- 앞머리 곱슬 -->
+            <path d="M62 66 C65 48, 82 43, 92 48 C96 42, 114 46, 118 65 C110 58, 102 60, 96 55 C90 62, 78 62, 72 56 C68 61, 65 64, 62 66 Z"
+                  fill="#E8B95B" stroke="#D19C3B" stroke-width="1.2" stroke-linejoin="round"/>
+
+            <!-- 사랑스러운 눈 (반달 웃음 눈) -->
+            <path d="M74 74 Q79 69 84 74" fill="none" stroke="#5C4433" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M96 74 Q101 69 106 74" fill="none" stroke="#5C4433" stroke-width="2.4" stroke-linecap="round"/>
+
+            <!-- 발그레한 볼터치 -->
+            <ellipse cx="71" cy="81" rx="5" ry="3" fill="#FCA5A5" opacity="0.55"/>
+            <ellipse cx="109" cy="81" rx="5" ry="3" fill="#FCA5A5" opacity="0.55"/>
+
+            <!-- 미소 -->
+            <path d="M85 83 Q90 88 95 83" fill="none" stroke="#6B4C3B" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <p class="text-[11px] font-semibold tracking-[0.22em] uppercase text-amber-600/90 mb-1">FIAT CHOIR GUARDIAN ANGEL</p>
+        <h1 class="font-serif-kr text-2xl font-bold text-[#7A5416]">피앗 수호천사</h1>
+      </div>
+
+      <!-- 일반 로그인 카드 (화이트 & 골드) -->
+      <div id="normal-login-box" class="relative z-10 bg-white/95 backdrop-blur-sm rounded-3xl p-6 shadow-md shadow-amber-900/5 border border-amber-200/80 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-amber-900/80 mb-1.5">이름 선택</label>
+          <select id="login-name" class="w-full px-4 py-3 rounded-xl bg-[#FFFDF7] border border-amber-200 text-sm font-medium text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-400">
+            <option value="">명단을 불러오는 중...</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-amber-900/80 mb-1.5">개인 비밀번호 (4자리)</label>
+          <input id="login-pin" type="password" inputmode="numeric" maxlength="6" placeholder="예: 1234"
+            class="w-full px-4 py-3 rounded-xl bg-[#FFFDF7] border border-amber-200 text-sm tracking-widest text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-400"
+            onkeydown="if(event.key==='Enter') handleLogin()" />
+        </div>
+        <button onclick="handleLogin()" class="w-full py-3.5 rounded-xl gold-btn text-white font-bold text-sm shadow-sm shadow-amber-500/20 hover:brightness-105 active:scale-[0.99] transition">
+          입장하기
+        </button>
+      </div>
+
+      <!-- 초기 천사장 계정 생성 카드 -->
+      <div id="init-admin-box" class="hidden relative z-10 bg-white/95 rounded-3xl p-6 shadow-md border-2 border-amber-300 space-y-4">
+        <div class="bg-amber-50 rounded-xl p-3.5 text-xs text-amber-900 leading-relaxed border border-amber-100">
+          <strong>✨ 처음 오셨군요!</strong><br/>
+          아직 등록된 단원 명단이 없습니다. 먼저 <b>천사장(운영진) 계정</b>을 만들어 입장한 뒤, 천사장 탭에서 참여 단원 명단을 등록하고 매칭할 수 있습니다. (천사장은 마니또 매칭에서 자동 제외됩니다.)
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-amber-900/80 mb-1.5">천사장 본인 이름</label>
+          <input id="init-name" type="text" placeholder="예: 홍길동"
+            class="w-full px-4 py-3 rounded-xl bg-[#FFFDF7] border border-amber-200 text-sm focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-amber-900/80 mb-1.5">사용할 비밀번호 (4자리 숫자)</label>
+          <input id="init-pin" type="password" inputmode="numeric" maxlength="6" placeholder="예: 1234"
+            class="w-full px-4 py-3 rounded-xl bg-[#FFFDF7] border border-amber-200 text-sm tracking-widest focus:outline-none focus:border-amber-500" />
+        </div>
+        <button onclick="handleInitAdmin()" class="w-full py-3.5 rounded-xl gold-btn text-white font-bold text-sm shadow-sm hover:brightness-105 transition">
+          천사장 계정 만들고 시작하기
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 2. 메인 앱 화면 ==================== -->
+    <div id="main-view" class="hidden flex-1 flex flex-col pb-20">
+
+      <!-- 상단 헤더 -->
+      <header class="sticky top-0 z-30 bg-[#FFFEFA]/95 backdrop-blur-md border-b border-amber-200/60 px-5 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <!-- 미니 아기천사 엠블럼 -->
+          <div class="w-9 h-9 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 100 100" class="w-7 h-7" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="50" cy="18" rx="18" ry="5" fill="none" stroke="#E2B34B" stroke-width="4.5"/>
+              <path d="M32 62 C16 52, 8 60, 12 72 C15 80, 24 80, 32 75 Z" fill="#FFFFFF" stroke="#E2B34B" stroke-width="2"/>
+              <path d="M68 62 C84 52, 92 60, 88 72 C85 80, 76 80, 68 75 Z" fill="#FFFFFF" stroke="#E2B34B" stroke-width="2"/>
+              <circle cx="50" cy="52" r="21" fill="#FFE8D6" stroke="#E5B99B" stroke-width="1.5"/>
+              <path d="M30 47 C34 32, 46 30, 52 34 C58 30, 68 33, 70 47 C64 41, 57 42, 52 39 C46 43, 37 42, 30 47 Z" fill="#E8B95B"/>
+              <path d="M39 53 Q43 49 47 53" fill="none" stroke="#5C4433" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M53 53 Q57 49 61 53" fill="none" stroke="#5C4433" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M46 61 Q50 65 54 61" fill="none" stroke="#6B4C3B" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-serif-kr text-base font-bold text-[#7A5416] leading-tight">피앗 수호천사</h1>
+            <p id="header-user-info" class="text-[11px] text-slate-500">반가워요!</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="spoiler-toggle-btn" onclick="toggleAdminSpoiler()" class="hidden text-[11px] px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 font-medium">
+            🙈 스포 숨김
+          </button>
+          <button onclick="handleLogout()" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-stone-200/70 text-slate-600 hover:bg-stone-300/70 font-medium">
+            로그아웃
+          </button>
+        </div>
+      </header>
+
+      <!-- 정체 공개 축하 배너 -->
+      <div id="revealed-banner" class="hidden bg-gradient-to-r from-[#C9942A] via-[#E2B34B] to-[#C9942A] text-white px-5 py-3 text-center">
+        <p class="text-xs font-bold">🎉 4주간의 여정이 마무리되었습니다!</p>
+        <p class="text-xs mt-0.5 text-amber-50">모든 수호천사의 정체가 공개되었습니다. 서로에게 감사 인사를 전해보세요!</p>
+      </div>
+
+      <!-- ===== TAB 1: 홈 & 미션 ===== -->
+      <section id="tab-home" class="p-5 space-y-5 animate-fade-in">
+        <!-- 일반 참여 단원용: 내 어린양 카드 ('가리기' 버튼 삭제됨) -->
+        <div id="participant-target-card" class="bg-gradient-to-br from-[#FFF9E3] via-[#FFFDF6] to-[#FEF3C7] rounded-3xl p-5 shadow-sm border border-amber-200/90 relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-amber-300/15"></div>
+          <p class="text-xs text-amber-800/80 font-medium">내가 4주간 챙겨줄 어린양은</p>
+          <div class="mt-1.5 flex items-baseline gap-2">
+            <h2 id="my-target-name" class="text-2xl font-bold tracking-tight text-[#7A5416]">OOO</h2>
+            <span class="text-sm text-amber-700 font-semibold">님입니다 🐑</span>
+          </div>
+          <div id="my-angel-reveal-box" class="hidden mt-3 pt-3 border-t border-amber-200/80 text-xs text-amber-800">
+            ✨ 나를 챙겨준 나의 수호천사: <strong id="my-angel-name" class="text-[#7A5416] text-sm"></strong> 님
+          </div>
+        </div>
+
+        <!-- 천사장(운영진) 전용 카드 (마니또 미참여) -->
+        <div id="admin-status-card" class="hidden bg-gradient-to-br from-[#FFF9E3] via-[#FFFDF6] to-[#FEF3C7] rounded-3xl p-5 shadow-sm border border-amber-200/90 relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-amber-300/15"></div>
+          <p class="text-xs text-amber-700 font-bold">👑 천사장 모드 (마니또 미참여)</p>
+          <h2 class="text-xl font-bold tracking-tight text-[#7A5416] mt-1.5">피앗 수호천사 운영 중</h2>
+          <p id="admin-home-summary" class="text-xs text-amber-900/70 mt-1.5">참여 단원 0명 · 누적 인증 0건</p>
+        </div>
+
+        <!-- 빠른 액션 버튼 -->
+        <div class="grid grid-cols-2 gap-3">
+          <button id="home-post-btn" onclick="openPostModal()" class="bg-white border border-amber-200/80 rounded-2xl p-3.5 text-left shadow-sm hover:border-amber-400 transition flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-lg">📸</div>
+            <div>
+              <p class="text-xs font-bold text-[#7A5416]">미션 인증하기</p>
+              <p class="text-[11px] text-slate-400">익명 사진·글 올리기</p>
+            </div>
+          </button>
+          <button id="home-admin-quick-btn" onclick="switchTab('admin')" class="hidden bg-white border border-amber-200/80 rounded-2xl p-3.5 text-left shadow-sm hover:border-amber-400 transition flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-lg">⚙️</div>
+            <div>
+              <p class="text-xs font-bold text-[#7A5416]">천사장 관리</p>
+              <p class="text-[11px] text-slate-400">명단·미션 관리하기</p>
+            </div>
+          </button>
+          <button onclick="switchTab('eden')" class="bg-white border border-amber-200/80 rounded-2xl p-3.5 text-left shadow-sm hover:border-amber-400 transition flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-lg">🌿</div>
+            <div>
+              <p class="text-xs font-bold text-[#7A5416]">에덴동산</p>
+              <p class="text-[11px] text-slate-400">익명 잡담 나누기</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- 주차별 미션 공지 -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-base text-[#7A5416]">📌 주차별 미션 공지</h3>
+            <span id="mission-count-badge" class="text-xs text-slate-400">총 0개</span>
+          </div>
+          <div id="missions-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ===== TAB 2: 미션 인증 피드 (주차별 + 고정 자리 3열 그리드) ===== -->
+      <section id="tab-feed" class="hidden p-5 space-y-4 animate-fade-in">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-bold text-lg text-[#7A5416]">✨ 미션 인증 피드</h2>
+          </div>
+          <button id="feed-write-btn" onclick="openPostModalForCurrentWeek()" class="gold-btn text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm hover:brightness-105">
+            + 인증 글쓰기
+          </button>
+        </div>
+
+        <!-- 주차 필터 (1~4주차만) -->
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="setFeedFilter('1')" data-filter="1" class="feed-filter-btn py-2 rounded-xl text-xs font-bold gold-btn text-white transition">1주차</button>
+          <button onclick="setFeedFilter('2')" data-filter="2" class="feed-filter-btn py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-amber-200/80 transition">2주차</button>
+          <button onclick="setFeedFilter('3')" data-filter="3" class="feed-filter-btn py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-amber-200/80 transition">3주차</button>
+          <button onclick="setFeedFilter('4')" data-filter="4" class="feed-filter-btn py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-amber-200/80 transition">4주차</button>
+        </div>
+
+        <!-- 선택된 주차의 미션 안내 박스 -->
+        <div id="feed-week-mission-box" class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200/80 space-y-1.5"></div>
+
+        <!-- 인증 현황 카운터 -->
+        <div class="flex items-center justify-between px-0.5">
+          <span class="text-xs font-bold text-[#7A5416]" id="feed-progress-label">인증 현황</span>
+          <span class="text-[11px] text-slate-400">어린양 이름 가나다순 고정 자리</span>
+        </div>
+
+        <!-- 3열 고정 자리 그리드 -->
+        <div id="posts-grid" class="grid grid-cols-3 gap-2.5"></div>
+      </section>
+
+      <!-- ===== TAB 3: 에덴동산 (에덴동산 테마 익명 잡담방) ===== -->
+      <section id="tab-eden" class="hidden flex-1 flex flex-col animate-fade-in">
+        <div class="bg-gradient-to-r from-[#C8E2BE] via-[#D4EACB] to-[#C8E2BE] px-4 py-2.5 flex items-center justify-between border-b border-[#5B8C5A]/15">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-full bg-white/80 flex items-center justify-center text-sm shadow-sm">🌿</div>
+            <div>
+              <h2 class="text-xs font-bold text-[#234227]">에덴동산</h2>
+              <p id="eden-member-count" class="text-[10px] text-[#3B5F3E]">평화로운 수호천사 잡담방</p>
+            </div>
+          </div>
+          <button onclick="refreshEdenSilent(true)" class="text-[11px] bg-white/80 hover:bg-white text-[#234227] px-2.5 py-1 rounded-lg font-semibold shadow-sm transition">
+            🔄 새로고침
+          </button>
+        </div>
+
+        <div id="eden-messages" class="flex-1 eden-bg px-3.5 py-4 space-y-3 overflow-y-auto" style="min-height: calc(100vh - 220px); max-height: calc(100vh - 220px);"></div>
+
+        <div class="bg-[#F9FCF7] border-t border-[#C8E2BE] px-3 py-2.5 flex items-center gap-2">
+          <input id="eden-input" type="text" placeholder="수호천사 이름으로 메시지 보내기..."
+            class="flex-1 px-3.5 py-2.5 rounded-full bg-white border border-[#C8E2BE] text-sm focus:outline-none focus:ring-1 focus:ring-[#5B8C5A]"
+            onkeydown="if(event.key==='Enter' && !event.isComposing) handleSendEden()" />
+          <button onclick="handleSendEden()" class="px-4 py-2.5 rounded-full bg-[#4E8550] text-white font-bold text-xs shadow-sm hover:brightness-105 active:scale-95 transition shrink-0">
+            전송
+          </button>
+        </div>
+      </section>
+
+      <!-- ===== TAB 4: 천사장 (운영진) 관리자 ===== -->
+      <section id="tab-admin" class="hidden p-5 space-y-6 animate-fade-in">
+        <div>
+          <h2 class="font-bold text-lg text-[#7A5416]">⚙️ 천사장 관리 페이지</h2>
+          <p class="text-xs text-slate-500">단원 매칭, 미션 등록, 최종 정체 공개를 관리합니다</p>
+        </div>
+
+        <!-- 최종 정체 공개 -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-200/80 flex items-center justify-between gap-4">
+          <div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">4주차 마무리 이벤트</span>
+            <h3 class="font-bold text-sm text-[#7A5416] mt-1">수호천사 정체 일괄 공개</h3>
+            <p class="text-xs text-slate-500 mt-0.5">켜는 즉시 피드와 에덴동산의 실제 이름이 공개됩니다.</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="reveal-switch" class="sr-only peer" onchange="toggleRevealSetting(this.checked)">
+            <div class="w-12 h-7 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-[#D4A359]"></div>
+          </label>
+        </div>
+
+        <!-- 새 미션 등록 -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-200/80 space-y-3">
+          <h3 class="font-bold text-sm text-[#7A5416]">📌 새 미션 공지 등록</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">주차</label>
+              <select id="admin-mission-week" class="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs font-medium">
+                <option value="1">1주차 미션</option>
+                <option value="2">2주차 미션</option>
+                <option value="3">3주차 미션</option>
+                <option value="4">4주차 미션</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">마감일 안내</label>
+              <input id="admin-mission-due" type="text" placeholder="예: 12/8(주일) 연습 전" class="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">미션 제목</label>
+            <input id="admin-mission-title" type="text" placeholder="예: 내 어린양 몰래 간식 챙겨주기" class="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">상세 설명</label>
+            <textarea id="admin-mission-desc" rows="2" placeholder="미션 수행 방법과 인증 팁을 적어주세요." class="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs resize-none"></textarea>
+          </div>
+          <button onclick="handleCreateMission()" class="w-full py-2.5 rounded-xl gold-btn text-white text-xs font-bold hover:brightness-105">
+            미션 공지 올리기
+          </button>
+        </div>
+
+        <!-- 참여 단원 일괄 등록 & 자동 매칭 -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-[#7A5416]">👥 단원 일괄 등록 & 자동 매칭</h3>
+            <span id="admin-member-count" class="text-xs font-bold gold-text">참여 0명</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            마니또에 참여할 단원 이름을 <b>줄바꿈 또는 쉼표(,)</b>로 붙여넣으세요. <b>천사장(운영진)은 자동으로 매칭에서 제외</b>되며, 참여 단원들끼리만 중복 없는 1:1 매칭과 4자리 비밀번호가 생성됩니다.
+          </p>
+          <textarea id="bulk-names-input" rows="4" placeholder="예:&#10;김서연, 이도현, 최지우, 정하늘..."
+            class="w-full p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs focus:outline-none focus:border-amber-500"></textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="handleBulkAutoMatch()" class="py-2.5 rounded-xl gold-btn text-white text-xs font-bold shadow-sm hover:brightness-105">
+              🎲 자동 매칭 + 비번 생성
+            </button>
+            <button onclick="copyMemberCredentials()" class="py-2.5 rounded-xl bg-stone-100 text-slate-700 text-xs font-semibold border border-stone-200 hover:bg-stone-200">
+              📋 비번·매칭표 복사
+            </button>
+          </div>
+
+          <div class="pt-3 border-t border-stone-100">
+            <p class="text-[11px] font-semibold text-slate-600 mb-2">개별 단원 / 천사장 추가·수정</p>
+            <div class="grid grid-cols-3 gap-1.5 mb-2">
+              <input id="single-name" type="text" placeholder="이름" class="px-2.5 py-2 rounded-lg bg-stone-50 border border-stone-200 text-xs" />
+              <input id="single-pin" type="text" placeholder="비번(4자리)" maxlength="6" class="px-2.5 py-2 rounded-lg bg-stone-50 border border-stone-200 text-xs" />
+              <input id="single-target" type="text" placeholder="어린양(천사장 공란)" class="px-2.5 py-2 rounded-lg bg-stone-50 border border-stone-200 text-xs" />
+            </div>
+            <div class="flex items-center justify-between">
+              <label class="flex items-center gap-1.5 text-xs text-slate-600">
+                <input id="single-is-admin" type="checkbox" class="rounded" />
+                천사장 권한 부여 (마니또 제외)
+              </label>
+              <button onclick="handleAddSingleMember()" class="px-3.5 py-1.5 rounded-lg gold-btn text-white text-xs font-bold">
+                저장하기
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-stone-100">
+            <button onclick="toggleAdminMemberTable()" class="w-full py-2 rounded-xl bg-stone-100 text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5">
+              <span id="admin-table-toggle-text">🔒 전체 명단·비밀번호·매칭표 보기</span>
+            </button>
+            <div id="admin-member-table-wrap" class="hidden mt-3 overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-stone-200 text-slate-400">
+                    <th class="py-2">이름</th>
+                    <th class="py-2">비번</th>
+                    <th class="py-2">챙겨줄 어린양</th>
+                    <th class="py-2 text-right">관리</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-members-tbody" class="divide-y divide-stone-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 하단 내비게이션 바 -->
+      <nav class="fixed bottom-0 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-amber-200/70 grid grid-cols-3 py-2 z-30" id="bottom-nav">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1 text-[#B8862D] font-bold">
+          <span class="text-lg">🏠</span>
+          <span class="text-[10px] mt-0.5">홈·미션</span>
+        </button>
+        <button onclick="switchTab('feed')" data-tab="feed" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-400">
+          <span class="text-lg">📸</span>
+          <span class="text-[10px] mt-0.5">인증피드</span>
+        </button>
+        <button onclick="switchTab('eden')" data-tab="eden" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-400">
+          <span class="text-lg">🌿</span>
+          <span class="text-[10px] mt-0.5">에덴동산</span>
+        </button>
+        <button id="nav-admin-btn" onclick="switchTab('admin')" data-tab="admin" class="hidden nav-btn flex flex-col items-center justify-center py-1 text-slate-400">
+          <span class="text-lg">⚙️</span>
+          <span class="text-[10px] mt-0.5">천사장</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== 3. 미션 인증 글쓰기 모달 ==================== -->
+    <div id="post-modal" class="fixed inset-0 bg-black/50 z-40 hidden items-end sm:items-center justify-center">
+      <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-6 space-y-4 animate-fade-in max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base text-[#7A5416]">📸 미션 인증 올리기</h3>
+          <button onclick="closePostModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+        </div>
+
+        <div class="bg-amber-50 px-3.5 py-2.5 rounded-xl text-xs text-amber-900 border border-amber-100">
+          작성자 이름은 자동으로 <strong>"<span id="modal-target-badge">OOO</span>의 수호천사 👼"</strong>로 익명 표시됩니다.
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">어떤 주차 미션인가요?</label>
+          <select id="post-mission-select" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs font-medium"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">인증 내용</label>
+          <textarea id="post-content" rows="3" placeholder="수호천사 미션을 수행한 소감이나 따뜻한 한마디를 남겨주세요!"
+            class="w-full p-3.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:border-amber-500 resize-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">사진 첨부 (선택 · 자동 용량 최적화)</label>
+          <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-amber-300 rounded-2xl cursor-pointer bg-amber-50/40 hover:bg-amber-50 transition overflow-hidden relative">
+            <div id="image-upload-placeholder" class="text-center">
+              <span class="text-2xl">🖼️</span>
+              <p class="text-xs text-slate-500 mt-1">터치해서 앨범에서 사진 선택</p>
+            </div>
+            <img id="image-preview" class="hidden w-full h-full object-cover" />
+            <input id="post-image-input" type="file" accept="image/*" class="hidden" onchange="handleImageSelect(event)" />
+          </label>
+          <button id="clear-image-btn" onclick="clearSelectedImage()" class="hidden mt-1.5 text-[11px] text-red-500 underline">첨부 사진 지우기</button>
+        </div>
+
+        <button onclick="handleSubmitPost()" class="w-full py-3.5 rounded-xl gold-btn text-white font-bold text-sm shadow-sm hover:brightness-105">
+          익명으로 인증 올리기
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 4. 인증 글 상세보기 모달 ==================== -->
+    <div id="post-detail-modal" onclick="if(event.target===this) closePostDetailModal()" class="fixed inset-0 bg-black/60 z-40 hidden items-center justify-center p-4">
+      <div class="bg-white w-full max-w-[440px] rounded-3xl overflow-hidden shadow-2xl animate-fade-in max-h-[85vh] flex flex-col">
+        <div class="px-5 py-4 border-b border-amber-100 flex items-center justify-between bg-[#FFFDF7]">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center text-sm font-bold shrink-0">👼</div>
+            <div>
+              <div id="detail-author" class="text-xs font-bold text-[#7A5416] flex items-center flex-wrap gap-1"></div>
+              <p id="detail-meta" class="text-[11px] text-slate-400"></p>
+            </div>
+          </div>
+          <button onclick="closePostDetailModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-1">&times;</button>
+        </div>
+        <div id="detail-body" class="p-5 overflow-y-auto space-y-5"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 4.5. 로그인 시 내 어린양 공개 팝업 ==================== -->
+    <div id="lamb-reveal-modal" class="fixed inset-0 catholic-login-bg z-50 hidden items-center justify-center p-5">
+      <div class="bg-white w-full max-w-[360px] rounded-3xl p-6 text-center shadow-2xl border-2 border-amber-200 relative overflow-hidden animate-fade-in">
+        <div class="pointer-events-none absolute -top-10 -right-10 w-32 h-32 rounded-full bg-amber-100/60"></div>
+        <div class="pointer-events-none absolute -bottom-10 -left-10 w-28 h-28 rounded-full bg-amber-50"></div>
+
+        <!-- 1단계: 공개 전 -->
+        <div id="lamb-step-ready" class="relative z-10 space-y-4 py-2">
+          <div class="w-16 h-16 mx-auto rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-3xl shadow-sm">
+            💌
+          </div>
+          <div>
+            <p class="text-[11px] font-bold tracking-widest text-amber-600 uppercase">GUARDIAN ANGEL</p>
+            <h3 class="font-serif-kr text-lg font-bold text-[#7A5416] mt-1">나의 어린양이 도착했어요!</h3>
+            <p class="text-xs text-slate-500 mt-1">아래 버튼을 눌러 4주간 챙겨줄 어린양을 확인해보세요.</p>
+          </div>
+          <button onclick="startLambDrumroll()" class="w-full py-3.5 rounded-2xl gold-btn text-white font-bold text-sm shadow-md shadow-amber-500/20 hover:brightness-105 active:scale-[0.98] transition">
+            🥁 두구두구... 확인하기!
+          </button>
+        </div>
+
+        <!-- 2단계: 두구두구 진행 중 -->
+        <div id="lamb-step-drum" class="hidden relative z-10 space-y-4 py-6">
+          <div class="w-20 h-20 mx-auto rounded-full bg-amber-50 border-2 border-amber-300 flex items-center justify-center text-4xl animate-drum">
+            🥁
+          </div>
+          <h3 class="font-serif-kr text-xl font-bold text-[#7A5416] animate-pulse">두구두구두구...</h3>
+          <p class="text-xs text-amber-700/80">과연 나의 어린양은 누구일까요?</p>
+        </div>
+
+        <!-- 3단계: 공개 완료 -->
+        <div id="lamb-step-done" class="hidden relative z-10 space-y-4 py-2 animate-pop">
+          <div class="w-16 h-16 mx-auto rounded-full bg-amber-50 border-2 border-amber-300 flex items-center justify-center text-4xl shadow-sm">
+            🐑
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-amber-700">당신의 어린양은</p>
+            <p class="mt-1.5 text-2xl font-bold text-[#7A5416]">
+              <span id="popup-lamb-name" class="underline decoration-amber-300 decoration-4 underline-offset-4">OOO</span>
+              <span class="text-base font-semibold text-amber-800"> 님입니다!</span>
+            </p>
+            <p class="text-xs text-slate-500 mt-2">4주간 몰래 따뜻하게 챙겨주세요 ✨</p>
+          </div>
+          <button onclick="closeLambPopup(false)" class="w-full py-3 rounded-2xl gold-btn text-white font-bold text-sm shadow-sm hover:brightness-105 transition">
+            확인했어요!
+          </button>
+        </div>
+
+        <!-- 하단 다시 보지 않기 버튼 -->
+        <div class="relative z-10 mt-5 pt-3 border-t border-amber-100 flex items-center justify-between text-xs">
+          <button onclick="closeLambPopup(true)" class="text-slate-400 hover:text-slate-600 underline underline-offset-2">
+            다시 보지 않기
+          </button>
+          <button onclick="closeLambPopup(false)" class="text-amber-700 font-semibold hover:text-amber-900">
+            닫기
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. 이미지 확대 라이트박스 ==================== -->
+    <div id="lightbox" onclick="this.classList.add('hidden')" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4">
+      <img id="lightbox-img" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl" />
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // [중요] 아래 SUPABASE_KEY 따옴표 안에 본인의 Publishable key를 붙여넣으세요!
+    // =========================================================================
+    const SUPABASE_URL = 'https://axiwatpfgbtonphqztbx.supabase.co';
+    const SUPABASE_KEY = '여기에_PUBLISHABLE_KEY_붙여넣기';
+
+    let db = null;
+    let edenPollTimer = null;
+    let state = {
+      currentUser: null,
+      currentTab: 'home',
+      members: [],
+      missions: [],
+      posts: [],
+      edenMessages: [],
+      isRevealed: false,
+      hideAdminSpoilers: true,
+      feedFilter: '1',
+      compressedImageBase64: null,
+      maskHomeTargetForPopup: false
+    };
+
+    function showLoading(show) {
+      const el = document.getElementById('loading-overlay');
+      el.classList.toggle('hidden', !show);
+      el.classList.toggle('flex', show);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      setTimeout(() => el.classList.add('opacity-0'), 2400);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDate(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function formatTimeOnly(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      const h = d.getHours();
+      const ampm = h < 12 ? '오전' : '오후';
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${ampm} ${h12}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function formatDayLabel(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+    }
+
+    async function initApp() {
+      if (!SUPABASE_KEY || SUPABASE_KEY.includes('여기에_')) {
+        document.getElementById('key-warning').classList.remove('hidden');
+        document.getElementById('login-name').innerHTML = '<option value="">먼저 SUPABASE_KEY를 설정해주세요</option>';
+        return;
+      }
+
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      await refreshAllData();
+
+      const savedUserId = localStorage.getItem('fiat_angel_user_id');
+      if (savedUserId && state.members.length > 0) {
+        const found = state.members.find(m => String(m.id) === String(savedUserId));
+        if (found) {
+          state.currentUser = found;
+          enterMainApp();
+        }
+      }
+    }
+
+    async function refreshAllData() {
+      if (!db) return;
+      showLoading(true);
+      try {
+        const [memRes, misRes, postRes, edenRes, setRes] = await Promise.all([
+          db.from('members').select('*').order('name', { ascending: true }),
+          db.from('missions').select('*').order('week', { ascending: true }).order('id', { ascending: true }),
+          db.from('posts').select('*').order('created_at', { ascending: false }),
+          db.from('letters').select('*').eq('target_name', 'EDEN').order('created_at', { ascending: true }),
+          db.from('settings').select('*').eq('key', 'is_revealed').maybeSingle()
+        ]);
+
+        if (memRes.error) throw memRes.error;
+
+        state.members = memRes.data || [];
+        state.missions = misRes.data || [];
+        state.posts = postRes.data || [];
+        state.edenMessages = edenRes.data || [];
+        state.isRevealed = setRes.data ? setRes.data.value === 'true' : false;
+
+        if (state.currentUser) {
+          const updatedMe = state.members.find(m => m.id === state.currentUser.id);
+          if (updatedMe) state.currentUser = updatedMe;
+        }
+
+        renderLoginSelect();
+        if (state.currentUser) renderAllViews();
+      } catch (err) {
+        console.error(err);
+        showToast('데이터를 불러오는 중 오류가 발생했습니다.');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    async function refreshEdenSilent(showFeedback = false) {
+      if (!db || !state.currentUser) return;
+      try {
+        const { data, error } = await db
+          .from('letters')
+          .select('*')
+          .eq('target_name', 'EDEN')
+          .order('created_at', { ascending: true });
+        if (error) throw error;
+        const prevLen = state.edenMessages.length;
+        state.edenMessages = data || [];
+        renderEden(state.edenMessages.length > prevLen);
+        if (showFeedback) showToast('새 메시지를 불러왔습니다.');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // ==================== 로그인 / 초기 천사장 계정 생성 ====================
+    function renderLoginSelect() {
+      const normalBox = document.getElementById('normal-login-box');
+      const initBox = document.getElementById('init-admin-box');
+      const selectEl = document.getElementById('login-name');
+
+      if (state.members.length === 0) {
+        normalBox.classList.add('hidden');
+        initBox.classList.remove('hidden');
+      } else {
+        normalBox.classList.remove('hidden');
+        initBox.classList.add('hidden');
+        selectEl.innerHTML = '<option value="">본인 이름을 선택하세요</option>' +
+          state.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}${m.is_admin ? ' (천사장)' : ''}</option>`).join('');
+      }
+    }
+
+    async function handleInitAdmin() {
+      const name = document.getElementById('init-name').value.trim();
+      const pin = document.getElementById('init-pin').value.trim();
+      if (!name || pin.length < 4) {
+        showToast('이름과 4자리 이상 비밀번호를 입력해주세요.');
+        return;
+      }
+
+      showLoading(true);
+      try {
+        const { data, error } = await db.from('members').insert([{
+          name,
+          pin,
+          target_name: '미참여',
+          is_admin: true
+        }]).select().single();
+
+        if (error) throw error;
+
+        await db.from('missions').insert([{
+          week: 1,
+          title: '1주차 미션: 내 어린양 몰래 응원하기',
+          description: '연습 전후로 따뜻한 인사 건네기 또는 작은 간식을 몰래 전달하고 인증샷을 남겨주세요!',
+          due_date: '이번 주일 연습 전까지'
+        }]);
+
+        state.currentUser = data;
+        localStorage.setItem('fiat_angel_user_id', data.id);
+        await refreshAllData();
+        enterMainApp();
+        showToast('천사장 계정이 생성되었습니다! 환영합니다 🎉');
+      } catch (err) {
+        console.error(err);
+        showToast('계정 생성 실패: Supabase 키를 확인해주세요.');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function handleLogin() {
+      const memberId = document.getElementById('login-name').value;
+      const pin = document.getElementById('login-pin').value.trim();
+      if (!memberId) {
+        showToast('이름을 먼저 선택해주세요.');
+        return;
+      }
+      const member = state.members.find(m => String(m.id) === String(memberId));
+      if (!member || member.pin !== pin) {
+        showToast('비밀번호가 일치하지 않습니다.');
+        return;
+      }
+      state.currentUser = member;
+      localStorage.setItem('fiat_angel_user_id', member.id);
+      document.getElementById('login-pin').value = '';
+      enterMainApp();
+      showToast(`${member.name}님 환영합니다!`);
+    }
+
+    function handleLogout() {
+      stopEdenPolling();
+      state.currentUser = null;
+      localStorage.removeItem('fiat_angel_user_id');
+      document.getElementById('main-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    }
+
+    function enterMainApp() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('main-view').classList.remove('hidden');
+
+      const isAdmin = state.currentUser.is_admin;
+      const nav = document.getElementById('bottom-nav');
+      const adminBtn = document.getElementById('nav-admin-btn');
+      const spoilerBtn = document.getElementById('spoiler-toggle-btn');
+
+      if (isAdmin) {
+        nav.classList.remove('grid-cols-3');
+        nav.classList.add('grid-cols-4');
+        adminBtn.classList.remove('hidden');
+        spoilerBtn.classList.remove('hidden');
+      } else {
+        nav.classList.remove('grid-cols-4');
+        nav.classList.add('grid-cols-3');
+        adminBtn.classList.add('hidden');
+        spoilerBtn.classList.add('hidden');
+      }
+
+      maybeShowLambPopup();
+      renderAllViews();
+      switchTab('home');
+    }
+
+    // ==================== 로그인 시 내 어린양 공개 팝업 ====================
+    let lambDrumTimer = null;
+
+    function maybeShowLambPopup() {
+      const me = state.currentUser;
+      if (!me || me.is_admin) return;
+      if (!me.target_name || me.target_name === '미참여') return;
+      const hideKey = `fiat_hide_lamb_popup_${me.id}`;
+      if (localStorage.getItem(hideKey) === 'true') return;
+
+      state.maskHomeTargetForPopup = true;
+      document.getElementById('my-target-name').textContent = '???';
+
+      document.getElementById('popup-lamb-name').textContent = me.target_name;
+      document.getElementById('lamb-step-ready').classList.remove('hidden');
+      document.getElementById('lamb-step-drum').classList.add('hidden');
+      document.getElementById('lamb-step-done').classList.add('hidden');
+
+      const modal = document.getElementById('lamb-reveal-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function startLambDrumroll() {
+      document.getElementById('lamb-step-ready').classList.add('hidden');
+      document.getElementById('lamb-step-drum').classList.remove('hidden');
+
+      if (lambDrumTimer) clearTimeout(lambDrumTimer);
+      lambDrumTimer = setTimeout(() => {
+        state.maskHomeTargetForPopup = false;
+        if (state.currentUser) {
+          document.getElementById('my-target-name').textContent = state.currentUser.target_name;
+        }
+        document.getElementById('lamb-step-drum').classList.add('hidden');
+        document.getElementById('lamb-step-done').classList.remove('hidden');
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 70, spread: 60, origin: { y: 0.55 } });
+        }
+      }, 1150);
+    }
+
+    function closeLambPopup(neverShowAgain) {
+      if (lambDrumTimer) {
+        clearTimeout(lambDrumTimer);
+        lambDrumTimer = null;
+      }
+      state.maskHomeTargetForPopup = false;
+      if (state.currentUser) {
+        document.getElementById('my-target-name').textContent = state.currentUser.target_name;
+      }
+      if (neverShowAgain && state.currentUser) {
+        localStorage.setItem(`fiat_hide_lamb_popup_${state.currentUser.id}`, 'true');
+        showToast('다음 로그인부터 어린양 팝업을 표시하지 않습니다.');
+      }
+      const modal = document.getElementById('lamb-reveal-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function startEdenPolling() {
+      stopEdenPolling();
+      edenPollTimer = setInterval(() => {
+        if (state.currentTab === 'eden') refreshEdenSilent(false);
+      }, 4000);
+    }
+
+    function stopEdenPolling() {
+      if (edenPollTimer) {
+        clearInterval(edenPollTimer);
+        edenPollTimer = null;
+      }
+    }
+
+    // ==================== 탭 전환 및 전체 렌더링 ====================
+    function switchTab(tabName) {
+      state.currentTab = tabName;
+      ['home', 'feed', 'eden', 'admin'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-[#B8862D]', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+
+      if (tabName === 'eden') {
+        refreshEdenSilent(false).then(() => scrollEdenToBottom());
+        startEdenPolling();
+      } else {
+        stopEdenPolling();
+        if (tabName === 'feed' || tabName === 'home') {
+          refreshAllData();
+        }
+      }
+    }
+
+    function renderAllViews() {
+      const me = state.currentUser;
+      if (!me) return;
+
+      const participants = state.members.filter(m => !m.is_admin);
+
+      document.getElementById('header-user-info').textContent = `${me.name} 님${me.is_admin ? ' · 천사장' : ''}`;
+      document.getElementById('revealed-banner').classList.toggle('hidden', !state.isRevealed);
+
+      const spoilerBtn = document.getElementById('spoiler-toggle-btn');
+      spoilerBtn.textContent = state.hideAdminSpoilers ? '🙈 스포 숨김' : '👁️ 스포 표시중';
+
+      document.getElementById('participant-target-card').classList.toggle('hidden', me.is_admin);
+      document.getElementById('admin-status-card').classList.toggle('hidden', !me.is_admin);
+      document.getElementById('home-post-btn').classList.toggle('hidden', me.is_admin);
+      document.getElementById('home-admin-quick-btn').classList.toggle('hidden', !me.is_admin);
+      document.getElementById('feed-write-btn').classList.toggle('hidden', me.is_admin);
+
+      if (me.is_admin) {
+        document.getElementById('admin-home-summary').textContent = `참여 단원 ${participants.length}명 · 누적 인증 ${state.posts.length}건`;
+      } else {
+        document.getElementById('my-target-name').textContent = state.maskHomeTargetForPopup ? '???' : me.target_name;
+
+        const myAngel = participants.find(m => m.target_name === me.name);
+        const revealBox = document.getElementById('my-angel-reveal-box');
+        if (state.isRevealed && myAngel) {
+          revealBox.classList.remove('hidden');
+          document.getElementById('my-angel-name').textContent = myAngel.name;
+        } else {
+          revealBox.classList.add('hidden');
+        }
+      }
+
+      renderMissions();
+      renderFeed();
+      renderEden(false);
+      if (me.is_admin) renderAdminSection();
+    }
+
+    function toggleAdminSpoiler() {
+      state.hideAdminSpoilers = !state.hideAdminSpoilers;
+      renderAllViews();
+      showToast(state.hideAdminSpoilers ? '천사장 스포일러를 숨겼습니다.' : '실제 작성자 이름이 표시됩니다.');
+    }
+
+    // ==================== 미션 공지 렌더링 & 관리 ====================
+    function renderMissions() {
+      const container = document.getElementById('missions-list');
+      document.getElementById('mission-count-badge').textContent = `총 ${state.missions.length}개`;
+
+      if (state.missions.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-amber-200/70">아직 등록된 미션이 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.missions.map(m => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">${m.week}주차 미션</span>
+            <div class="flex items-center gap-2">
+              ${m.due_date ? `<span class="text-[11px] text-slate-400">⏰ ${escapeHtml(m.due_date)}</span>` : ''}
+              ${state.currentUser.is_admin ? `<button onclick="deleteMission(${m.id})" class="text-[11px] text-red-400 hover:text-red-600">삭제</button>` : ''}
+            </div>
+          </div>
+          <h4 class="font-bold text-sm text-[#7A5416]">${escapeHtml(m.title)}</h4>
+          ${m.description ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(m.description)}</p>` : ''}
+          ${!state.currentUser.is_admin ? `
+            <div class="pt-1">
+              <button onclick="openPostModal(${m.id})" class="text-xs font-semibold gold-text hover:underline">
+                이 미션 인증하러 가기 →
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    async function handleCreateMission() {
+      const week = parseInt(document.getElementById('admin-mission-week').value, 10);
+      const due_date = document.getElementById('admin-mission-due').value.trim();
+      const title = document.getElementById('admin-mission-title').value.trim();
+      const description = document.getElementById('admin-mission-desc').value.trim();
+
+      if (!title) {
+        showToast('미션 제목을 입력해주세요.');
+        return;
+      }
+
+      showLoading(true);
+      try {
+        const { error } = await db.from('missions').insert([{ week, title, description, due_date }]);
+        if (error) throw error;
+        document.getElementById('admin-mission-title').value = '';
+        document.getElementById('admin-mission-desc').value = '';
+        document.getElementById('admin-mission-due').value = '';
+        await refreshAllData();
+        showToast('새 미션이 등록되었습니다!');
+      } catch (err) {
+        console.error(err);
+        showToast('미션 등록에 실패했습니다.');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    async function deleteMission(id) {
+      if (!confirm('이 미션 공지를 삭제할까요?')) return;
+      showLoading(true);
+      try {
+        await db.from('missions').delete().eq('id', id);
+        await refreshAllData();
+        showToast('미션이 삭제되었습니다.');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // ==================== 인증 피드 (고정 자리 3열 그리드 + 미인증자 표시) ====================
+    function setFeedFilter(weekStr) {
+      state.feedFilter = String(weekStr);
+      document.querySelectorAll('.feed-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === state.feedFilter;
+        btn.classList.toggle('gold-btn', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('font-semibold', !active);
+        btn.classList.toggle('border', !active);
+        btn.classList.toggle('border-amber-200/80', !active);
+      });
+      renderFeed();
+    }
+
+    function openPostModalForCurrentWeek() {
+      const weekMissions = state.missions.filter(m => String(m.week) === state.feedFilter);
+      openPostModal(weekMissions.length > 0 ? weekMissions[0].id : '');
+    }
+
+    function renderFeed() {
+      const weekNum = state.feedFilter;
+      const weekMissions = state.missions.filter(m => String(m.week) === weekNum);
+      const missionBox = document.getElementById('feed-week-mission-box');
+
+      // 1. 선택된 주차의 미션 안내 표시
+      if (weekMissions.length === 0) {
+        missionBox.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">${weekNum}주차 미션</span>
+          </div>
+          <p class="text-xs text-slate-400 pt-1">아직 ${weekNum}주차 미션이 등록되지 않았습니다.</p>
+        `;
+      } else {
+        missionBox.innerHTML = weekMissions.map((m, idx) => `
+          <div class="${idx > 0 ? 'pt-3 mt-3 border-t border-amber-100' : ''} space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">${m.week}주차 미션</span>
+              ${m.due_date ? `<span class="text-[11px] text-slate-400">⏰ ${escapeHtml(m.due_date)}</span>` : ''}
+            </div>
+            <h4 class="font-bold text-sm text-[#7A5416]">${escapeHtml(m.title)}</h4>
+            ${m.description ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(m.description)}</p>` : ''}
+          </div>
+        `).join('');
+      }
+
+      // 2. 해당 주차 인증 글 필터링
+      const weekMissionIds = new Set(weekMissions.map(m => m.id));
+      const weekPosts = state.posts.filter(p => p.mission_id && weekMissionIds.has(p.mission_id));
+
+      // 3. 고정 자리: 참여 단원(천사장 제외)을 어린양(target_name) 가나다순으로 정렬
+      // (어린양 이름 기준 정렬이므로 매 주차 자리가 완벽히 고정되며, 수호천사 정체도 유추 불가)
+      const fixedSlots = state.members
+        .filter(m => !m.is_admin)
+        .sort((a, b) => (a.target_name || '').localeCompare(b.target_name || '', 'ko'));
+
+      const grid = document.getElementById('posts-grid');
+
+      if (fixedSlots.length === 0) {
+        document.getElementById('feed-progress-label').textContent = `${weekNum}주차 인증 현황 · 0명`;
+        grid.innerHTML = `<div class="col-span-3 bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-amber-200/70">아직 등록된 참여 단원이 없습니다. 천사장 탭에서 단원 명단을 등록해 주세요.</div>`;
+        return;
+      }
+
+      // 작성자별 해당 주차 게시글 묶기
+      const postsByAuthor = new Map();
+      weekPosts.forEach(p => {
+        if (!postsByAuthor.has(p.author_name)) postsByAuthor.set(p.author_name, []);
+        postsByAuthor.get(p.author_name).push(p);
+      });
+
+      const completedCount = fixedSlots.filter(m => postsByAuthor.has(m.name)).length;
+      document.getElementById('feed-progress-label').textContent = `${weekNum}주차 인증 현황 · ${completedCount} / ${fixedSlots.length}명`;
+
+      const me = state.currentUser;
+      const showRealAuthor = state.isRevealed || (me.is_admin && !state.hideAdminSpoilers);
+
+      grid.innerHTML = fixedSlots.map(member => {
+        const myPosts = postsByAuthor.get(member.name) || [];
+        const labelShort = state.isRevealed
+          ? `${escapeHtml(member.name)}➔${escapeHtml(member.target_name)}`
+          : (showRealAuthor
+              ? `${escapeHtml(member.target_name)} (${escapeHtml(member.name)})`
+              : `${escapeHtml(member.target_name)}의 수호천사`);
+
+        if (myPosts.length > 0) {
+          // 인증 완료된 고정 자리 카드
+          const latest = myPosts[0];
+          const countBadge = myPosts.length > 1
+            ? `<span class="absolute top-1.5 right-1.5 bg-black/60 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">+${myPosts.length - 1}</span>`
+            : '';
+
+          if (latest.image_data) {
+            return `
+              <button onclick="openSlotDetailModal('${escapeHtml(member.name)}')" class="aspect-square rounded-2xl overflow-hidden relative bg-stone-100 border border-amber-200 shadow-sm group text-left">
+                <img src="${latest.image_data}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" />
+                ${countBadge}
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-2 pt-5 pb-1.5">
+                  <p class="text-[10px] font-semibold text-white truncate">${labelShort}</p>
+                </div>
+              </button>
+            `;
+          } else {
+            return `
+              <button onclick="openSlotDetailModal('${escapeHtml(member.name)}')" class="aspect-square rounded-2xl p-2.5 relative bg-white border border-amber-300 shadow-sm hover:border-amber-500 transition flex flex-col justify-between text-left overflow-hidden">
+                ${countBadge}
+                <p class="text-[11px] text-slate-700 leading-snug line-clamp-4 break-words">${escapeHtml(latest.content)}</p>
+                <p class="text-[10px] font-bold text-[#7A5416] truncate pt-1 border-t border-amber-100">👼 ${labelShort}</p>
+              </button>
+            `;
+          }
+        } else {
+          // 미인증 고정 빈칸 (누구의 수호천사인지 명확히 표시)
+          const isMyOwnEmptySlot = member.name === me.name;
+          return `
+            <div ${isMyOwnEmptySlot ? 'onclick="openPostModalForCurrentWeek()"' : ''} class="aspect-square rounded-2xl p-2 border ${isMyOwnEmptySlot ? 'border-amber-300 bg-amber-50/50 cursor-pointer hover:bg-amber-50' : 'border-stone-200 bg-white/80'} flex flex-col items-center justify-center text-center gap-1 select-none transition">
+              <span class="text-base ${isMyOwnEmptySlot ? 'opacity-80' : 'opacity-35'}">🕊️</span>
+              <p class="text-[10px] font-bold ${isMyOwnEmptySlot ? 'text-amber-800' : 'text-slate-400'} leading-tight break-keep">
+                ${escapeHtml(member.target_name)}의<br/>수호천사
+              </p>
+              <span class="text-[9px] px-1.5 py-0.5 rounded-full ${isMyOwnEmptySlot ? 'bg-amber-200/70 text-amber-900 font-semibold' : 'bg-stone-200/60 text-slate-400'}">
+                ${isMyOwnEmptySlot ? '터치해 인증' : '미인증'}
+              </span>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    // 고정 자리 클릭 시 해당 수호천사의 이번 주차 인증 글 상세보기
+    function openSlotDetailModal(authorName) {
+      const weekNum = state.feedFilter;
+      const weekMissions = state.missions.filter(m => String(m.week) === weekNum);
+      const weekMissionIds = new Set(weekMissions.map(m => m.id));
+      const slotPosts = state.posts.filter(p => p.author_name === authorName && p.mission_id && weekMissionIds.has(p.mission_id));
+      if (slotPosts.length === 0) return;
+
+      const me = state.currentUser;
+      const member = state.members.find(m => m.name === authorName);
+      const targetName = member ? member.target_name : slotPosts[0].target_name;
+      const showRealAuthor = state.isRevealed || (me.is_admin && !state.hideAdminSpoilers);
+      const isMine = authorName === me.name;
+      const canDelete = isMine || me.is_admin;
+
+      let authorHtml = `${escapeHtml(targetName)}의 수호천사 👼`;
+      if (state.isRevealed) {
+        authorHtml = `${escapeHtml(authorName)} ➔ ${escapeHtml(targetName)}의 수호천사 🎉`;
+      } else if (showRealAuthor) {
+        authorHtml += `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">실제: ${escapeHtml(authorName)}</span>`;
+      } else if (isMine) {
+        authorHtml += `<span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-100 text-slate-500 font-medium">내가 쓴 글</span>`;
+      }
+
+      document.getElementById('detail-author').innerHTML = authorHtml;
+      document.getElementById('detail-meta').textContent = `${weekNum}주차 인증 · 총 ${slotPosts.length}건`;
+
+      const body = document.getElementById('detail-body');
+      body.innerHTML = slotPosts.map((p, idx) => {
+        const mission = state.missions.find(m => m.id === p.mission_id);
+        return `
+          <div class="${idx > 0 ? 'pt-5 border-t border-stone-200' : ''} space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400">${formatDate(p.created_at)}</span>
+              ${canDelete ? `<button onclick="deletePost(${p.id})" class="text-[11px] font-semibold text-red-500 hover:text-red-700">삭제</button>` : ''}
+            </div>
+            ${mission ? `<div class="text-[11px] bg-amber-50/70 text-amber-900 px-3 py-1.5 rounded-lg border border-amber-100">📌 ${escapeHtml(mission.title)}</div>` : ''}
+            ${p.image_data ? `
+              <div class="rounded-2xl overflow-hidden border border-stone-100">
+                <img src="${p.image_data}" onclick="openLightbox(this.src)" class="w-full max-h-[360px] object-contain bg-stone-50 cursor-pointer" />
+              </div>
+            ` : ''}
+            <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(p.content)}</p>
+          </div>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('post-detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePostDetailModal() {
+      const modal = document.getElementById('post-detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==================== 미션 인증 글쓰기 ====================
+    function openPostModal(preselectMissionId = '') {
+      const me = state.currentUser;
+      if (me.is_admin) {
+        showToast('천사장은 마니또 미션에 참여하지 않습니다.');
+        return;
+      }
+
+      document.getElementById('modal-target-badge').textContent = me.target_name;
+      const select = document.getElementById('post-mission-select');
+
+      if (state.missions.length === 0) {
+        select.innerHTML = '<option value="">등록된 미션이 없습니다</option>';
+      } else {
+        select.innerHTML = state.missions.map(m => `<option value="${m.id}">[${m.week}주차] ${escapeHtml(m.title)}</option>`).join('');
+        if (preselectMissionId) select.value = String(preselectMissionId);
+      }
+
+      document.getElementById('post-modal').classList.remove('hidden');
+      document.getElementById('post-modal').classList.add('flex');
+    }
+
+    function closePostModal() {
+      document.getElementById('post-modal').classList.add('hidden');
+      document.getElementById('post-modal').classList.remove('flex');
+    }
+
+    function handleImageSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 800;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          state.compressedImageBase64 = canvas.toDataURL('image/jpeg', 0.72);
+          const preview = document.getElementById('image-preview');
+          preview.src = state.compressedImageBase64;
+          preview.classList.remove('hidden');
+          document.getElementById('image-upload-placeholder').classList.add('hidden');
+          document.getElementById('clear-image-btn').classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSelectedImage() {
+      state.compressedImageBase64 = null;
+      document.getElementById('post-image-input').value = '';
+      document.getElementById('image-preview').classList.add('hidden');
+      document.getElementById('image-upload-placeholder').classList.remove('hidden');
+      document.getElementById('clear-image-btn').classList.add('hidden');
+    }
+
+    async function handleSubmitPost() {
+      const me = state.currentUser;
+      const missionVal = document.getElementById('post-mission-select').value;
+      const content = document.getElementById('post-content').value.trim();
+
+      if (!missionVal) {
+        showToast('먼저 천사장이 주차별 미션을 등록해야 인증할 수 있습니다.');
+        return;
+      }
+
+      if (!content && !state.compressedImageBase64) {
+        showToast('내용이나 사진 중 하나 이상 입력해주세요.');
+        return;
+      }
+
+      const selectedMission = state.missions.find(m => String(m.id) === String(missionVal));
+
+      showLoading(true);
+      try {
+        const { error } = await db.from('posts').insert([{
+          mission_id: parseInt(missionVal, 10),
+          author_name: me.name,
+          target_name: me.target_name,
+          content: content || '미션 인증합니다! 👼',
+          image_data: state.compressedImageBase64
+        }]);
+
+        if (error) throw error;
+
+        document.getElementById('post-content').value = '';
+        clearSelectedImage();
+        closePostModal();
+        if (selectedMission) setFeedFilter(String(selectedMission.week));
+        await refreshAllData();
+        switchTab('feed');
+        showToast('익명으로 인증 글이 등록되었습니다! ✨');
+      } catch (err) {
+        console.error(err);
+        showToast('글 등록 중 오류가 발생했습니다.');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    async function deletePost(id) {
+      if (!confirm('이 인증 글을 삭제할까요?')) return;
+      showLoading(true);
+      try {
+        await db.from('posts').delete().eq('id', id);
+        closePostDetailModal();
+        await refreshAllData();
+        showToast('삭제되었습니다.');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').classList.remove('hidden');
+      document.getElementById('lightbox').classList.add('flex');
+    }
+
+    // ==================== 에덴동산 (천사장만 '천사장', 나머지는 'OOO의 수호천사' 익명) ====================
+    function scrollEdenToBottom() {
+      const box = document.getElementById('eden-messages');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function renderEden(shouldScroll = false) {
+      const me = state.currentUser;
+      const container = document.getElementById('eden-messages');
+      document.getElementById('eden-member-count').textContent = `참여자 ${state.members.length}명 · 익명 잡담방`;
+
+      const inputEl = document.getElementById('eden-input');
+      inputEl.placeholder = me.is_admin
+        ? '천사장 이름으로 메시지 보내기...'
+        : `${me.target_name}의 수호천사 이름으로 메시지 보내기...`;
+
+      if (state.edenMessages.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-16">
+            <div class="bg-[#2F5233]/35 text-white text-xs px-4 py-2 rounded-full backdrop-blur-[1px]">
+              🌿 에덴동산에 오신 것을 환영합니다! 첫 인사를 남겨보세요.
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const memberMap = new Map(state.members.map(m => [m.name, m]));
+      const showRealAuthor = state.isRevealed || (me.is_admin && !state.hideAdminSpoilers);
+
+      let lastDay = '';
+      let html = '';
+
+      state.edenMessages.forEach(msg => {
+        const dayStr = formatDayLabel(msg.created_at);
+        if (dayStr !== lastDay) {
+          lastDay = dayStr;
+          html += `
+            <div class="flex justify-center my-2">
+              <span class="bg-[#2F5233]/35 text-white text-[10px] px-3 py-1 rounded-full">${dayStr}</span>
+            </div>
+          `;
+        }
+
+        const isMe = msg.author_name === me.name;
+        const sender = memberMap.get(msg.author_name);
+        const isAdminAuthor = sender ? sender.is_admin : false;
+        const canDelete = isMe || me.is_admin;
+
+        if (isMe) {
+          html += `
+            <div class="flex items-end justify-end gap-1.5">
+              <div class="flex flex-col items-end gap-0.5 shrink-0">
+                ${canDelete ? `<button onclick="deleteEdenMessage(${msg.id})" class="text-[9px] text-slate-600/60 hover:text-red-600">삭제</button>` : ''}
+                <span class="text-[10px] text-slate-700/70">${formatTimeOnly(msg.created_at)}</span>
+              </div>
+              <div class="max-w-[72%] eden-me px-3.5 py-2 rounded-2xl rounded-tr-sm text-sm leading-relaxed shadow-sm break-words whitespace-pre-line">${escapeHtml(msg.content)}</div>
+            </div>
+          `;
+        } else {
+          // 천사장 -> "천사장", 일반 단원 -> "OOO의 수호천사"
+          let displayName = '익명의 수호천사';
+          let extraTag = '';
+
+          if (isAdminAuthor) {
+            displayName = '천사장';
+          } else if (sender && sender.target_name) {
+            if (state.isRevealed) {
+              displayName = `${escapeHtml(sender.name)} (${escapeHtml(sender.target_name)}의 수호천사)`;
+            } else {
+              displayName = `${escapeHtml(sender.target_name)}의 수호천사`;
+              if (showRealAuthor) {
+                extraTag = `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">실제: ${escapeHtml(sender.name)}</span>`;
+              }
+            }
+          }
+
+          html += `
+            <div class="flex items-start gap-2">
+              <div class="w-9 h-9 rounded-2xl ${isAdminAuthor ? 'bg-[#FFF5D1] border border-amber-300' : 'bg-white border border-[#B8D8B0]'} flex items-center justify-center text-lg shrink-0 shadow-sm mt-0.5">
+                ${isAdminAuthor ? '👼' : '🐑'}
+              </div>
+              <div class="flex flex-col items-start max-w-[76%]">
+                <div class="flex items-center gap-1 mb-1 flex-wrap">
+                  <span class="text-[11px] font-bold ${isAdminAuthor ? 'text-[#7A5416]' : 'text-slate-800'}">${displayName}</span>
+                  ${extraTag}
+                </div>
+                <div class="flex items-end gap-1.5">
+                  <div class="bg-white text-slate-800 px-3.5 py-2 rounded-2xl rounded-tl-sm text-sm leading-relaxed shadow-sm break-words whitespace-pre-line">${escapeHtml(msg.content)}</div>
+                  <div class="flex flex-col items-start gap-0.5 shrink-0">
+                    ${canDelete ? `<button onclick="deleteEdenMessage(${msg.id})" class="text-[9px] text-slate-600/60 hover:text-red-600">삭제</button>` : ''}
+                    <span class="text-[10px] text-slate-700/70">${formatTimeOnly(msg.created_at)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      container.innerHTML = html;
+      if (shouldScroll) scrollEdenToBottom();
+    }
+
+    async function handleSendEden() {
+      const me = state.currentUser;
+      const input = document.getElementById('eden-input');
+      const content = input.value.trim();
+      if (!content) return;
+
+      input.value = '';
+      try {
+        const { error } = await db.from('letters').insert([{
+          author_name: me.name,
+          target_name: 'EDEN',
+          content
+        }]);
+        if (error) throw error;
+        await refreshEdenSilent(false);
+        scrollEdenToBottom();
+      } catch (err) {
+        console.error(err);
+        showToast('메시지 전송에 실패했습니다.');
+      }
+    }
+
+    async function deleteEdenMessage(id) {
+      if (!confirm('이 메시지를 삭제할까요?')) return;
+      try {
+        await db.from('letters').delete().eq('id', id);
+        await refreshEdenSilent(false);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // ==================== 천사장 관리 기능 ====================
+    function renderAdminSection() {
+      document.getElementById('reveal-switch').checked = state.isRevealed;
+      const participants = state.members.filter(m => !m.is_admin);
+      const admins = state.members.filter(m => m.is_admin);
+      document.getElementById('admin-member-count').textContent = `참여 ${participants.length}명 · 천사장 ${admins.length}명`;
+
+      const tbody = document.getElementById('admin-members-tbody');
+      tbody.innerHTML = state.members.map(m => `
+        <tr>
+          <td class="py-2.5 font-semibold text-[#7A5416]">${escapeHtml(m.name)}${m.is_admin ? ' <span class="text-[10px] text-amber-600">(천사장)</span>' : ''}</td>
+          <td class="py-2.5 font-mono text-slate-600">${escapeHtml(m.pin)}</td>
+          <td class="py-2.5 ${m.is_admin ? 'text-slate-400 italic' : 'text-slate-700'}">${m.is_admin ? '미참여 (천사장)' : escapeHtml(m.target_name)}</td>
+          <td class="py-2.5 text-right">
+            <button onclick="deleteMember(${m.id}, '${escapeHtml(m.name)}')" class="text-[11px] text-red-400 hover:text-red-600">삭제</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleAdminMemberTable() {
+      const wrap = document.getElementById('admin-member-table-wrap');
+      const txt = document.getElementById('admin-table-toggle-text');
+      const isHidden = wrap.classList.contains('hidden');
+      wrap.classList.toggle('hidden', !isHidden);
+      txt.textContent = isHidden ? '🙈 전체 명단·비밀번호·매칭표 숨기기' : '🔒 전체 명단·비밀번호·매칭표 보기';
+    }
+
+    async function toggleRevealSetting(checked) {
+      if (checked && !confirm('정말 모든 단원에게 수호천사 정체를 일괄 공개할까요?')) {
+        document.getElementById('reveal-switch').checked = false;
+        return;
+      }
+
+      showLoading(true);
+      try {
+        const { error } = await db.from('settings').upsert({ key: 'is_revealed', value: checked ? 'true' : 'false' });
+        if (error) throw error;
+        await refreshAllData();
+        if (checked) {
+          confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } });
+          showToast('🎉 모든 수호천사의 정체가 공개되었습니다!');
+        } else {
+          showToast('정체 공개가 비공개 상태로 전환되었습니다.');
+        }
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    async function handleBulkAutoMatch() {
+      const raw = document.getElementById('bulk-names-input').value;
+      const inputNames = [...new Set(raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean))];
+
+      const existingAdmins = state.members.filter(m => m.is_admin);
+      const adminNameSet = new Set(existingAdmins.map(a => a.name));
+      const participantNames = inputNames.filter(name => !adminNameSet.has(name));
+
+      if (participantNames.length < 2) {
+        showToast('천사장을 제외하고 최소 2명 이상의 참여 단원을 입력해주세요.');
+        return;
+      }
+
+      if (!confirm(`천사장(${existingAdmins.length}명)을 제외한 총 ${participantNames.length}명의 참여 단원으로 자동 매칭 및 4자리 비밀번호를 생성할까요?`)) {
+        return;
+      }
+
+      const shuffled = [...participantNames];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+
+      const existingMap = new Map(state.members.map(m => [m.name, m]));
+
+      const adminRows = existingAdmins.map(a => ({
+        name: a.name,
+        pin: a.pin,
+        target_name: '미참여',
+        is_admin: true
+      }));
+
+      const participantRows = shuffled.map((name, idx) => {
+        const target_name = shuffled[(idx + 1) % shuffled.length];
+        const prev = existingMap.get(name);
+        const pin = prev ? prev.pin : String(Math.floor(1000 + Math.random() * 9000));
+        return { name, pin, target_name, is_admin: false };
+      });
+
+      const finalRows = [...adminRows, ...participantRows];
+
+      showLoading(true);
+      try {
+        await db.from('members').delete().neq('id', 0);
+        const { error } = await db.from('members').insert(finalRows);
+        if (error) throw error;
+
+        document.getElementById('bulk-names-input').value = '';
+        await refreshAllData();
+        const refreshedMe = state.members.find(m => m.name === state.currentUser.name);
+        if (refreshedMe) {
+          state.currentUser = refreshedMe;
+          localStorage.setItem('fiat_angel_user_id', refreshedMe.id);
+        }
+        renderAllViews();
+        showToast(`✅ 천사장 제외 ${participantRows.length}명 자동 매칭 완료!`);
+      } catch (err) {
+        console.error(err);
+        showToast('일괄 등록 중 오류가 발생했습니다.');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    async function handleAddSingleMember() {
+      const name = document.getElementById('single-name').value.trim();
+      const pin = document.getElementById('single-pin').value.trim();
+      const is_admin = document.getElementById('single-is-admin').checked;
+      const targetInput = document.getElementById('single-target').value.trim();
+      const target_name = is_admin ? '미참여' : targetInput;
+
+      if (!name || !pin || (!is_admin && !target_name)) {
+        showToast(is_admin ? '이름과 비밀번호를 입력해주세요.' : '이름, 비밀번호, 챙겨줄 어린양을 모두 입력해주세요.');
+        return;
+      }
+
+      showLoading(true);
+      try {
+        const existing = state.members.find(m => m.name === name);
+        if (existing) {
+          await db.from('members').update({ pin, target_name, is_admin }).eq('id', existing.id);
+        } else {
+          await db.from('members').insert([{ name, pin, target_name, is_admin }]);
+        }
+        document.getElementById('single-name').value = '';
+        document.getElementById('single-pin').value = '';
+        document.getElementById('single-target').value = '';
+        document.getElementById('single-is-admin').checked = false;
+        await refreshAllData();
+        showToast(`${name}님 정보가 저장되었습니다.`);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    async function deleteMember(id, name) {
+      if (!confirm(`${name}님을 명단에서 삭제할까요?`)) return;
+      showLoading(true);
+      try {
+        await db.from('members').delete().eq('id', id);
+        await refreshAllData();
+        showToast('삭제되었습니다.');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function copyMemberCredentials() {
+      if (state.members.length === 0) {
+        showToast('등록된 단원이 없습니다.');
+        return;
+      }
+      const text = '[피앗 수호천사 개인별 접속 비밀번호 및 매칭표]\n\n' +
+        state.members.map(m =>
+          m.is_admin
+            ? `• ${m.name} (천사장) | 비번: ${m.pin} | 마니또 미참여`
+            : `• ${m.name} | 비번: ${m.pin} | 챙겨줄 어린양: ${m.target_name}`
+        ).join('\n');
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('📋 전체 비밀번호 및 매칭표가 복사되었습니다!');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
